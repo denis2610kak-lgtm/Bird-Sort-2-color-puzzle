@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#fff6e5"><title>Bird Sort — Version 1.0 Beta</title>
+<style>
+:root{--paper:#fff6e5;--brown:#8d4a20;--orange:#f29a32;--gold:#ffd36b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Arial,sans-serif;background:var(--paper);color:var(--brown);touch-action:manipulation}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#game{height:100dvh;min-height:440px;position:relative;overflow:hidden;background:linear-gradient(180deg,#fffaf0 0%,#fff5df 72%,#f2e7ca 100%);display:flex;flex-direction:column}
+#game:before{content:"";position:absolute;inset:auto -10% -38px;height:120px;background:radial-gradient(ellipse at 12% 100%,#e6e2c9 0 18%,transparent 19%),radial-gradient(ellipse at 42% 100%,#f0ebd7 0 22%,transparent 23%),radial-gradient(ellipse at 78% 100%,#e9e5d0 0 20%,transparent 21%);pointer-events:none}
+header{height:64px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top) 13px 0;position:relative;z-index:2}
+.iconbtn{width:39px;height:39px;border:0;border-radius:12px;background:linear-gradient(#ffbd65,#ed862c);color:white;font-size:21px;font-weight:1000;box-shadow:0 3px 0 #b96228}
+.headergroup{display:flex;align-items:center;gap:8px}.coin{font-weight:1000;background:#fff0c9;border:1px solid #f1d89e;border-radius:18px;padding:8px 11px;color:#a35b22}
+#levelInfo{text-align:center;font-size:12px;font-weight:900;letter-spacing:.7px;color:#9b5728}#levelInfo strong{display:block;font-size:17px;color:#a95522}
+#stars{color:#f3b526;letter-spacing:2px;font-size:17px;text-shadow:0 1px #b87923}
+main{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:3px 8px 0}
+#tip{height:22px;font-size:12px;font-weight:750;color:#ad7a48;text-align:center}
+#field{width:min(100%,760px);flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(76px,1fr);align-content:center;justify-items:center;gap:5px 5px;padding:5px 0 9px;overflow:auto}
+.perch{width:min(100%,310px);height:100%;min-height:78px;max-height:132px;position:relative;border:0;background:transparent;padding:0 4px 10px;display:flex;align-items:flex-end;justify-content:center;outline:none}
+.perch:before{content:"";position:absolute;left:2%;right:2%;bottom:12px;height:7px;border-radius:100%;background:linear-gradient(#b8753e,#713b20);box-shadow:0 3px 0 #d9a16d,0 5px 5px #8c5a3444;transform:rotate(-1deg)}
+.perch:after{content:"";position:absolute;left:50%;bottom:5px;width:7px;height:10px;background:#a96634;border-radius:0 0 5px 5px;transform:translateX(-50%)}
+.perch.selected:before{background:linear-gradient(#e9a43c,#9b531e);box-shadow:0 0 0 3px #ffd36b,0 4px 0 #d9a16d}
+.perch.selected .bird:last-child{transform:translateY(-13px) rotate(-5deg)}
+.perch .birds{display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:1;width:100%;min-height:60px;gap:0}
+.bird{width:clamp(28px,7vw,47px);height:52px;flex:0 1 48px;position:relative;transform-origin:50% 90%;animation:bob 2.4s ease-in-out infinite;animation-delay:var(--delay,0s);filter:drop-shadow(0 2px 1px #71411d40)}
+.bird:nth-child(2n){animation-duration:2.8s}.bird:nth-child(3n){animation-duration:2.2s}
+.bird svg{width:100%;height:100%;overflow:visible}
+.bird .wing{transform-origin:28px 39px;animation:flap 1.6s ease-in-out infinite}
+.bird .eye{animation:blink 4.5s infinite;transform-origin:center}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes flap{0%,85%,100%{transform:rotate(0)}90%{transform:rotate(-18deg)}95%{transform:rotate(9deg)}}
+@keyframes blink{0%,45%,48%,100%{transform:scaleY(1)}46%,47%{transform:scaleY(.12)}}
+.perch.empty .birds:after{content:"";width:20px;height:20px;border:2px dashed #d9b98b;border-radius:50%;opacity:.65;margin-bottom:12px}
+.perch.shaking{animation:branchShake .42s ease-in-out}
+.perch.breaking:before{animation:branchSnap .9s ease-out; background:linear-gradient(#e9a43c,#713b20); box-shadow:0 0 0 2px #ffcf65,0 5px 12px #8c3d1c99}
+.perch.breaking:after{animation:stumpDrop .9s ease-in forwards}
+.perch.breaking .crack{animation:crackFlash .9s ease-out forwards}
+.perch.breaking .breakfx{animation:woodBurst .95s ease-out forwards}
+/* Птичка перелетает на выбранную ветку по дуге */
+.bird-flight{position:fixed!important;z-index:9999!important;pointer-events:none!important;margin:0!important;
+ animation:none!important;transform:none!important;filter:drop-shadow(0 7px 5px #5b351955)!important}
+.perch.landing:before{animation:landingBounce .42s ease-out}
+.perch.landing .birds{animation:landingBirds .42s ease-out}
+.perch.breaking{animation:branchShake .48s ease-in-out}
+.perch.breaking:before{transform-origin:center;animation:branchSnap .95s ease-out forwards}
+.perch.breaking:after{animation:stumpDrop .9s ease-in forwards}
+.perch.breaking .breakfx i:nth-child(1){animation:chipLeft .85s ease-out forwards}
+.perch.breaking .breakfx i:nth-child(2){animation:chipRight .85s ease-out forwards}
+.perch.breaking .breakfx i:nth-child(3){animation:chipUp .85s ease-out forwards}
+.perch.breaking .breakfx i:nth-child(4){animation:chipDown .85s ease-out forwards}
+@keyframes landingBounce{0%{transform:scaleX(1)}45%{transform:scaleX(1.08) translateY(-3px)}75%{transform:scaleX(.96) translateY(1px)}100%{transform:scaleX(1)}}
+@keyframes landingBirds{0%{transform:translateY(-13px)}55%{transform:translateY(3px)}78%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+@keyframes chipLeft{to{transform:translate(-28px,-24px) rotate(-95deg);opacity:0}}
+@keyframes chipRight{to{transform:translate(30px,-20px) rotate(110deg);opacity:0}}
+@keyframes chipUp{to{transform:translate(2px,-38px) rotate(160deg);opacity:0}}
+@keyframes chipDown{to{transform:translate(-5px,18px) rotate(-130deg);opacity:0}}
+
+.breakfx{position:absolute;z-index:5;left:50%;bottom:3px;width:78px;height:36px;transform:translateX(-50%);pointer-events:none}
+.breakfx i{position:absolute;display:block;width:17px;height:7px;border-radius:4px;background:linear-gradient(#c98a50,#75401f);box-shadow:0 1px 2px #4e291c}
+.breakfx i:nth-child(1){left:3px;top:10px;transform:rotate(-25deg)}.breakfx i:nth-child(2){right:3px;top:9px;transform:rotate(28deg)}.breakfx i:nth-child(3){left:30px;top:1px;width:13px;transform:rotate(75deg)}.breakfx i:nth-child(4){left:33px;bottom:1px;width:12px;transform:rotate(-50deg)}
+.crack{position:absolute;z-index:3;left:50%;bottom:8px;width:42px;height:23px;transform:translateX(-50%);pointer-events:none}
+.crack:before,.crack:after{content:"";position:absolute;top:0;width:2px;height:22px;background:#57321f;box-shadow:0 0 2px #fff3}
+.crack:before{left:18px;transform:rotate(27deg)}
+.crack:after{left:25px;transform:rotate(-30deg)}
+@keyframes branchShake{0%,100%{transform:translateX(0) rotate(0)}18%{transform:translateX(-5px) rotate(-2deg)}38%{transform:translateX(5px) rotate(2deg)}58%{transform:translateX(-3px) rotate(-1deg)}78%{transform:translateX(2px) rotate(1deg)}}
+@keyframes branchSnap{0%{transform:scaleX(1)}25%{transform:scaleX(1.08) rotate(-1deg)}55%{transform:scaleX(.94) rotate(1deg)}100%{transform:scaleX(1)}}
+@keyframes crackFlash{0%{opacity:0;transform:translateX(-50%) scale(.2)}18%{opacity:1;transform:translateX(-50%) scale(1.5)}100%{opacity:1;transform:translateX(-50%) scale(1.15)}}
+@keyframes stumpDrop{0%,20%{transform:translateX(-50%) translateY(0)}55%{transform:translateX(-50%) translateY(8px) rotate(12deg)}100%{transform:translateX(-50%) translateY(16px) rotate(25deg);opacity:0}}
+@keyframes woodBurst{0%{opacity:0;transform:translateX(-50%) scale(.25)}20%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-24px) scale(1.25) rotate(12deg)}}
+footer{z-index:2;flex-shrink:0;min-height:72px;padding:8px 10px calc(11px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,24px);background:linear-gradient(180deg,#fff3d8dd,#f3e7cb)}
+.tool{width:54px;height:49px;border:0;border-radius:13px;background:linear-gradient(#ffbd65,#e9822d);color:white;font-size:23px;font-weight:1000;box-shadow:0 4px 0 #ad602b;position:relative}
+.tool small{position:absolute;right:-5px;bottom:-5px;background:#fff2d2;color:#995321;border-radius:10px;padding:1px 5px;font-size:10px;font-weight:1000;border:1px solid #e8c48a}
+.tool:disabled{filter:grayscale(.7);opacity:.65}
+#toast{position:absolute;z-index:9;top:72px;left:50%;transform:translateX(-50%);background:#80431f;color:#fff;padding:9px 14px;border-radius:20px;font-size:13px;font-weight:850;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}#toast.show{opacity:1}
+.screen{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,#fff8e9,#f7e6c6)}
+.panel{width:min(390px,100%);text-align:center;border-radius:28px;padding:24px 18px;background:linear-gradient(#fffdf6,#ffedca);border:3px solid #e9b46b;box-shadow:0 9px 0 #b8733c,0 18px 35px #8b5a2c25}
+.logo{font-size:clamp(40px,12vw,68px);line-height:1.1;filter:drop-shadow(0 4px 0 #e7b66c);margin:2px 0 8px;animation:logoFloat 2s ease-in-out infinite}
+@keyframes logoFloat{50%{transform:translateY(-7px) rotate(-2deg)}}
+.panel h1{font-size:clamp(27px,7vw,38px);line-height:1.05;margin:6px 0;color:#a95622;text-shadow:1px 2px white}
+.version-tag{display:inline-block;margin:0 auto 10px;padding:5px 12px;border-radius:20px;background:linear-gradient(180deg,#fff0bd,#f5c66b);border:1px solid #d99a3f;color:#8e4a1d;font-size:11px;font-weight:1000;letter-spacing:1px;box-shadow:0 2px 0 #c58a43}
+.panel p{font-size:14px;font-weight:750;color:#996638;margin:10px 0 18px}
+.menu-stats{margin:0 auto 15px;padding:12px 14px;max-width:290px;border-radius:16px;
+ background:linear-gradient(135deg,#fff1c9,#ffe2a0);border:2px solid #edc276;
+ box-shadow:inset 0 1px 0 #fff; text-align:left;color:#92501f}
+.menu-stats-title{font-size:11px;font-weight:1000;letter-spacing:1px;text-align:center;margin-bottom:8px;color:#a7652c}
+.menu-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu-stat{background:#fff9e9;border-radius:11px;padding:8px;text-align:center}
+.menu-stat b{display:block;font-size:21px;line-height:1.15;color:#a95522}
+.menu-stat span{font-size:10px;font-weight:850;color:#a4774d}
+
+.primary{border:0;border-radius:16px;padding:13px 24px;min-width:190px;background:linear-gradient(#ffc66e,#ed8429);box-shadow:0 5px 0 #ae5c25;color:#fff;font-weight:1000;font-size:17px}
+.secondary{border:0;border-radius:14px;padding:10px 15px;background:#ffedc7;color:#94531f;font-weight:900;margin:5px}
+#loading{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:linear-gradient(#fff9eb,#f5e6c8);transition:opacity .4s}
+.loadbox{text-align:center;width:min(280px,80%)}.loadlogo{font-size:58px;animation:logoFloat 1.1s infinite}.loadtitle{font-weight:1000;font-size:26px;color:#b45e24;text-shadow:1px 2px white}.bar{height:13px;background:#e6c99b;border-radius:20px;overflow:hidden;margin:17px 0 7px;border:2px solid #fff}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#f9c45d,#ed8429);border-radius:20px;transition:width .12s}.loadtext{font-size:12px;font-weight:900;color:#a06a3b}
+
+#shop.screen{z-index:15;background:linear-gradient(90deg,#6e351d,#9a5127 48%,#6e351d);padding:12px}
+.shopbox{width:min(440px,100%);height:min(92dvh,780px);display:flex;flex-direction:column;background:linear-gradient(135deg,#a65b2b,#6f351b);border:4px solid #d18a43;border-radius:16px;box-shadow:inset 0 0 0 2px #653016,0 10px 24px #32170e88;padding:9px;min-height:0}
+.shophead{display:flex;align-items:center;justify-content:space-between;color:#fff3d4;font-weight:1000;font-size:20px;padding:2px 3px 9px}
+.shophead button{border:0;border-radius:9px;background:#e98a32;color:white;font-size:20px;font-weight:1000;width:36px;height:34px}
+.shopbalance{text-align:center;color:#fff2c7;font-weight:900;margin-bottom:8px}
+.shoplist{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:7px;padding:2px 3px 8px}
+.shopcard{display:flex;align-items:center;gap:9px;min-height:58px;padding:7px 8px;border-radius:10px;background:linear-gradient(110deg,#7041c5,#8b5ae2);border:2px solid #4b2a91;color:white;box-shadow:0 3px 0 #47247e}
+.shopcard.bundle{min-height:84px;background:linear-gradient(110deg,#7137c6,#a56af1)}
+.shopicon{font-size:27px;min-width:42px;text-align:center}.shopdesc{flex:1;font-size:12px;font-weight:950;line-height:1.2}.shopdesc b{display:block;font-size:15px;color:#ffe77a;margin-bottom:2px}
+.shopbuy{border:0;border-radius:9px;background:linear-gradient(#59ef50,#14ad39);color:white;text-shadow:0 1px #167a28;font-size:12px;font-weight:1000;padding:9px 10px;min-width:80px;box-shadow:0 3px 0 #08752c}
+.shopbuy.ad{background:linear-gradient(#fff,#e9e9e9);color:#60371f;text-shadow:none;min-width:52px;font-size:18px}
+.shopnote{font-size:10px;color:#ffe3b2;text-align:center;padding:5px 2px 0;line-height:1.3}
+.shopclose{border:0;border-radius:10px;background:#e9842d;color:white;font-weight:1000;padding:10px;margin-top:8px}
+.shopbuy:disabled{opacity:.65;filter:grayscale(.4)}
+
+@media(min-width:650px){#field{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(105px,1fr);gap:10px}.perch{max-height:150px}.bird{width:49px;height:59px}footer{min-height:82px}}
+@media(max-height:560px){header{height:50px}#tip{height:16px}#field{grid-auto-rows:minmax(60px,1fr);gap:0;padding:0}.perch{min-height:61px}footer{min-height:61px;padding-top:4px}.tool{height:42px;width:49px}}
+
+/* Reliable bird flight overlay: separate from the game grid so render() cannot hide it */
+.bird-flight-overlay{box-sizing:border-box!important;flex:none!important;animation:none!important;translate:none!important;
+ filter:drop-shadow(0 8px 7px #3d251b88)!important;will-change:transform;overflow:visible}
+.bird-flight-overlay svg{width:100%!important;height:100%!important;overflow:visible}
+.bird-flight-overlay .wing{animation:flightWing .22s ease-in-out infinite alternate!important}
+@keyframes flightWing{from{transform:rotate(-22deg)}to{transform:rotate(24deg)}}
+.bird.bird-landed{animation:birdLand .48s cubic-bezier(.2,.8,.2,1)!important}
+@keyframes birdLand{0%{transform:translateY(-18px) scale(1.12)}45%{transform:translateY(3px) scale(.92,1.08)}72%{transform:translateY(-4px) scale(1.04,.97)}100%{transform:translateY(0) scale(1)}}
+.perch.breaking{animation:branchShake .72s ease-in-out!important}
+.perch.breaking:before{animation:branchSnap .95s ease-out!important}
+.perch.breaking .breakfx{animation:woodBurst .95s ease-out forwards!important}
+.perch.breaking .breakfx i{animation-duration:1s!important}
+
+/* Extra-visible break effect for phones: wood chips are rendered above the board */
+.wood-burst-overlay{position:fixed;z-index:2147482000;width:1px;height:1px;pointer-events:none}
+.wood-burst-overlay i{position:absolute;left:0;top:0;display:block;width:17px;height:8px;
+ border-radius:3px;background:linear-gradient(135deg,#f3bd72 0%,#b56b32 48%,#70401f 100%);
+ box-shadow:0 2px 3px #44251488}
+.perch.breaking{animation:branchShake .72s ease-in-out!important}
+.perch.breaking:before{animation:branchSnap .95s ease-out!important}
+
+.challenge-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ width:min(310px,100%);min-height:91px;margin:0 auto 13px;padding:8px 12px;
+ border:3px solid #9a9a9a;border-radius:20px;
+ background:linear-gradient(180deg,#f4f4f4 0%,#bdbdbd 55%,#888 100%);
+ box-shadow:0 5px 0 #555,0 8px 12px #57351f55,inset 0 2px 0 #fff;
+ color:#fff;text-shadow:1px 2px 2px #333;font-weight:1000;cursor:pointer;
+ transition:transform .12s,filter .12s}
+.challenge-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #555}
+.challenge-top{font-size:clamp(11px,3vw,14px);letter-spacing:.2px}
+.challenge-main{font-size:clamp(22px,6vw,29px);line-height:1.05}
+.challenge-bottom{font-size:10px;line-height:1.1;max-width:180px}
+.challenge-btn.unlocked{border-color:#d5a342;background:linear-gradient(#ffe69a,#dca53b 60%,#a96a20)}
+.challenge-btn.unlocked .challenge-top{display:none}
+.challenge-btn.unlocked .challenge-bottom{font-size:11px}
+
+.challenge-clock{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:18px;
+ background:#fff0c9;border:2px solid #e6a14a;color:#9a451c;font-weight:1000;font-size:15px;
+ box-shadow:0 2px 0 #c47b36}
+.challenge-clock.danger{background:#ffe0d8;border-color:#e34c36;color:#b51e16;animation:clockPulse .45s infinite alternate}
+.bird.bomb-carrier{z-index:4;filter:drop-shadow(0 0 5px #ff8b24)}
+.bird-bomb{position:absolute;z-index:8;right:-5px;top:-11px;font-size:19px;line-height:1;filter:drop-shadow(0 2px 1px #5b2b13);animation:bombWiggle .55s ease-in-out infinite alternate;pointer-events:none}
+@keyframes bombWiggle{from{transform:rotate(-12deg) scale(1)}to{transform:rotate(12deg) scale(1.12)}}
+@keyframes clockPulse{to{transform:scale(1.06);filter:brightness(1.08)}}
+.challenge-panel .logo{animation:logoFloat 1s infinite}
+.challenge-panel .primary{margin-top:5px}
+
+.language-panel{max-height:min(86dvh,720px);overflow:auto}
+.language-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.lang-choice{border:2px solid #e8bb78;border-radius:15px;padding:13px 8px;background:#fff3d8;color:#8b4a20;font-weight:950;font-size:16px;box-shadow:0 3px 0 #d9a66a}
+.lang-choice.active{background:linear-gradient(#ffe49a,#f3b84f);border-color:#c77a25;box-shadow:0 0 0 3px #ffd36b}
+.settings-btn{margin:5px}
+</style></head>
+<body><div id="game">
+<header>
+ <div class="headergroup"><button class="iconbtn" id="homeBtn" title="Меню">⌂</button><button class="iconbtn" id="restartBtn" title="Заново">⟳</button></div>
+ <div id="levelInfo"><strong>УРОВЕНЬ <span id="level">1</span></strong><span id="stars">★ ★ ★</span></div>
+ <div class="headergroup"><button class="coin" id="openShop" style="border:1px solid #f1d89e;cursor:pointer">🪙 <b id="coins">120</b> ＋</button><button class="iconbtn" id="pauseBtn">Ⅱ</button></div>
+</header>
+<main><div id="tip">Расставь птичек по цветам!</div><div id="field"></div></main>
+<footer>
+ <button class="tool" id="undoBtn" title="Отменить ход">↶<small>3</small></button>
+ <button class="tool" id="hintBtn" title="Подсказка">💡<small>20</small></button>
+ <button class="tool" id="addBtn" title="Добавить ветку">＋<small>60</small></button>
+ <button class="tool" id="shuffleBtn" title="Перемешать">⤨<small>35</small></button>
+</footer><div id="toast"></div>
+<div class="screen" id="menu"><div class="panel"><div class="logo">🐦🌳</div><h1>BIRD SORT</h1><div class="version-tag">VERSION 1.0 BETA</div><p>Собирай птичек одинакового цвета на ветках!</p>
+<div class="menu-stats" id="menuStats">
+ <div class="menu-stats-title">ТВОЙ ПРОГРЕСС</div>
+ <div class="menu-stats-grid">
+  <div class="menu-stat"><b id="menuLevel">1</b><span>ТЕКУЩИЙ УРОВЕНЬ</span></div>
+  <div class="menu-stat"><b id="menuPassed">0</b><span>ПРОЙДЕНО УРОВНЕЙ</span></div>
+  <div class="menu-stat" style="grid-column:1/-1"><b id="menuCoins">120 🪙</b><span>ТВОИ МОНЕТЫ</span></div>
+ </div>
+</div>
+<button class="challenge-btn" id="challengeBtn"><span class="challenge-top">РАЗБЛОКИРОВАТЬ НА УРОВНЕ 15</span><span class="challenge-main">♛ ИСПЫТАНИЕ</span><span class="challenge-bottom">ОТКРОЕТСЯ НА 15 УРОВНЕ</span></button><button class="primary" id="playBtn">▶ КЛАССИКА</button><button class="secondary" id="menuShop">🛒 МАГАЗИН</button><button class="secondary settings-btn" id="menuSettings">⚙️ Настройки</button><div><button class="secondary" id="musicMenu">🎵 Музыка меню: ВЫКЛ</button><button class="secondary" id="soundMenu">🔊 Звук: ВКЛ</button><button class="secondary" id="resetSave">Сбросить прогресс</button></div></div></div>
+<div class="screen" id="pause" style="display:none"><div class="panel"><div class="logo">⏸️</div><h1>ПАУЗА</h1><p>Игра остановлена</p><button class="primary" id="continueBtn">▶ Продолжить</button><div><button class="secondary" id="pauseSettings">⚙️ Настройки</button><button class="secondary" id="pauseMenuBtn">⌂ В меню</button></div></div></div>
+<div class="screen" id="win" style="display:none"><div class="panel"><div class="logo">🏆</div><h1>УРОВЕНЬ ПРОЙДЕН!</h1><p id="winText">Отличная работа! +25 монет</p><button class="primary" id="nextBtn">Следующий уровень →</button></div></div>
+<div class="screen" id="shop" style="display:none">
+ <div class="shopbox">
+  <div class="shophead"><span>🛒 МАГАЗИН</span><button id="closeShop">✕</button></div>
+  <div class="shopbalance">ТВОИ МОНЕТЫ: 🪙 <b id="shopCoins">120</b></div>
+  <div class="shoplist">
+   <div class="shopcard bundle"><div class="shopicon">🎁</div><div class="shopdesc"><b>СТАРТОВЫЙ НАБОР</b>Монеты и бонусы</div><button class="shopbuy" data-pack="starter">ДЕМО</button></div>
+   <div class="shopcard bundle"><div class="shopicon">👑💰</div><div class="shopdesc"><b>ЛЕГЕНДАРНЫЙ НАБОР</b>Большой запас монет</div><button class="shopbuy" data-pack="legend">ДЕМО</button></div>
+   <div class="shopcard"><div class="shopicon">🪙</div><div class="shopdesc"><b>10 МОНЕТ</b>Награда за рекламу</div><button class="shopbuy ad" id="watchAd" aria-label="Посмотреть рекламу">▶</button></div>
+   <div class="shopcard"><div class="shopicon">🪙</div><div class="shopdesc"><b>100 МОНЕТ</b>Набор монет</div><button class="shopbuy" data-pack="100">ДЕМО</button></div>
+   <div class="shopcard"><div class="shopicon">💰</div><div class="shopdesc"><b>500 МОНЕТ</b>Набор монет</div><button class="shopbuy" data-pack="500">ДЕМО</button></div>
+   <div class="shopcard"><div class="shopicon">💰</div><div class="shopdesc"><b>1000 МОНЕТ</b>Набор монет</div><button class="shopbuy" data-pack="1000">ДЕМО</button></div>
+   <div class="shopcard"><div class="shopicon">👑</div><div class="shopdesc"><b>2500 МОНЕТ</b>Большой набор</div><button class="shopbuy" data-pack="2500">ДЕМО</button></div>
+   <div class="shopcard"><div class="shopicon">👑</div><div class="shopdesc"><b>5000 МОНЕТ</b>Большой набор</div><button class="shopbuy" data-pack="5000">ДЕМО</button></div>
+  </div>
+  <div class="shopnote">Кнопка рекламы сейчас работает в демо-режиме. Настоящие рекламные ролики и покупки подключаются через рекламную сеть и платёжную систему.</div>
+  <button class="shopclose" id="shopBack">НАЗАД В ИГРУ</button>
+ </div>
+</div>
+<div class="screen" id="challengeWin" style="display:none"><div class="panel challenge-panel"><div class="logo">🏆💣</div><h1>ИСПЫТАНИЕ ПРОЙДЕНО!</h1><p>Ты успел за 30 секунд! Награда: +50 монет ⭐</p><button class="primary" id="challengeWinMenu">В МЕНЮ</button></div></div>
+<div class="screen" id="challengeFail" style="display:none"><div class="panel challenge-panel"><div class="logo">💥</div><h1>НЕ УСПЕЛ СПАСТИ ПТИЧКУ!</h1><p>Время вышло. Попробуй ещё раз — бомба может оказаться у другой птички!</p><button class="primary" id="challengeRetry">↻ ПОПРОБОВАТЬ ЕЩЁ</button><div><button class="secondary" id="challengeFailMenu">В МЕНЮ</button></div></div></div>
+<div class="screen" id="languageScreen" style="display:none;z-index:30"><div class="panel language-panel"><div class="logo">🌍</div><h1 id="languageTitle">ВЫБЕРИ ЯЗЫК</h1><p id="languageSubtitle">Язык можно будет изменить позже в настройках.</p><div class="language-options"><button class="lang-choice" data-lang="ru">🇷🇺 Русский</button><button class="lang-choice" data-lang="en">🇬🇧 English</button><button class="lang-choice" data-lang="uk">🇺🇦 Українська</button><button class="lang-choice" data-lang="kk">🇰🇿 Қазақша</button></div><button class="primary" id="languageContinue">ПРОДОЛЖИТЬ</button></div></div>
+<div class="screen" id="settingsScreen" style="display:none;z-index:25"><div class="panel language-panel"><div class="logo">⚙️</div><h1 id="settingsTitle">НАСТРОЙКИ</h1><p id="settingsSubtitle">Выбери язык игры</p><div class="language-options"><button class="lang-choice" data-lang="ru">🇷🇺 Русский</button><button class="lang-choice" data-lang="en">🇬🇧 English</button><button class="lang-choice" data-lang="uk">🇺🇦 Українська</button><button class="lang-choice" data-lang="kk">🇰🇿 Қазақша</button></div><button class="primary" id="settingsBack">НАЗАД</button></div></div>
+<div id="loading"><div class="loadbox"><div class="loadlogo">🐦</div><div class="loadtitle">BIRD SORT</div><div class="version-tag">VERSION 1.0 BETA</div><div class="bar"><span id="loadbar"></span></div><div class="loadtext" id="loadtext">ЗАГРУЗКА... 0%</div></div></div>
+</div>
+<script>
+(()=>{
+const C=['#f65e42','#25a7dc','#f3c333','#9361c9','#62b94d','#ee79a7','#24bcae','#9a6846'];
+let level=1,coins=120,stacks=[],selected=-1,history=[],sound=true,started=false,locked=false,extra=0,undos=3;
+let challengeActive=false,challengeTimer=null,challengeDeadline=0,challengeRewarded=false;
+let bombStack=-1,challengeBombSaved=false;
+
+const $=x=>document.getElementById(x);
+let currentLang=localStorage.getItem('birdSortLanguage')||'';
+const LANG={
+ ru:{languageTitle:'ВЫБЕРИ ЯЗЫК',languageSubtitle:'Язык можно будет изменить позже в настройках.',languageContinue:'ПРОДОЛЖИТЬ',settingsTitle:'НАСТРОЙКИ',settingsSubtitle:'Выбери язык игры',settingsBack:'НАЗАД',settings:'⚙️ Настройки',progress:'ТВОЙ ПРОГРЕСС',current:'ТЕКУЩИЙ УРОВЕНЬ',passed:'ПРОЙДЕНО УРОВНЕЙ',yourcoins:'ТВОИ МОНЕТЫ',challengeLock:'РАЗБЛОКИРОВАТЬ НА УРОВНЕ 15',challengeOpen:'ИСПЫТАНИЕ ДОСТУПНО',challengeBottom:'ОТКРОЕТСЯ НА 15 УРОВНЕ',challengeTap:'НАЖМИ, ЧТОБЫ ОТКРЫТЬ',classic:'▶ КЛАССИКА',shop:'🛒 МАГАЗИН',play:'▶ Продолжить',pause:'ПАУЗА',continue:'▶ Продолжить',toMenu:'⌂ В меню',menu:'⌂',tip:'Расставь птичек по цветам!',level:'УРОВЕНЬ',next:'Следующий уровень →',win:'УРОВЕНЬ ПРОЙДЕН!',reset:'Сбросить прогресс',musicOn:'🎵 Музыка меню: ВКЛ',musicOff:'🎵 Музыка меню: ВЫКЛ',soundOn:'🔊 Звук: ВКЛ',soundOff:'🔇 Звук: ВЫКЛ'},
+ en:{languageTitle:'CHOOSE LANGUAGE',languageSubtitle:'You can change the language later in Settings.',languageContinue:'CONTINUE',settingsTitle:'SETTINGS',settingsSubtitle:'Choose game language',settingsBack:'BACK',settings:'⚙️ Settings',progress:'YOUR PROGRESS',current:'CURRENT LEVEL',passed:'LEVELS COMPLETED',yourcoins:'YOUR COINS',challengeLock:'UNLOCK AT LEVEL 15',challengeOpen:'CHALLENGE AVAILABLE',challengeBottom:'UNLOCKS AT LEVEL 15',challengeTap:'TAP TO PLAY',classic:'▶ CLASSIC',shop:'🛒 SHOP',play:'▶ Continue',pause:'PAUSED',continue:'▶ Continue',toMenu:'⌂ Main menu',menu:'⌂',tip:'Sort the birds by color!',level:'LEVEL',next:'Next level →',win:'LEVEL COMPLETE!',reset:'Reset progress',musicOn:'🎵 Menu music: ON',musicOff:'🎵 Menu music: OFF',soundOn:'🔊 Sound: ON',soundOff:'🔇 Sound: OFF'},
+ uk:{languageTitle:'ОБЕРИ МОВУ',languageSubtitle:'Мову можна буде змінити пізніше в налаштуваннях.',languageContinue:'ПРОДОВЖИТИ',settingsTitle:'НАЛАШТУВАННЯ',settingsSubtitle:'Обери мову гри',settingsBack:'НАЗАД',settings:'⚙️ Налаштування',progress:'ТВІЙ ПРОГРЕС',current:'ПОТОЧНИЙ РІВЕНЬ',passed:'ПРОЙДЕНО РІВНІВ',yourcoins:'ТВОЇ МОНЕТИ',challengeLock:'ВІДКРИЄТЬСЯ НА 15 РІВНІ',challengeOpen:'ВИПРОБУВАННЯ ДОСТУПНЕ',challengeBottom:'ВІДКРИЄТЬСЯ НА 15 РІВНІ',challengeTap:'НАТИСНИ, ЩОБ ГРАТИ',classic:'▶ КЛАСИКА',shop:'🛒 МАГАЗИН',play:'▶ Продовжити',pause:'ПАУЗА',continue:'▶ Продовжити',toMenu:'⌂ У меню',menu:'⌂',tip:'Розстав пташок за кольорами!',level:'РІВЕНЬ',next:'Наступний рівень →',win:'РІВЕНЬ ПРОЙДЕНО!',reset:'Скинути прогрес',musicOn:'🎵 Музика меню: УВІМК.',musicOff:'🎵 Музика меню: ВИМК.',soundOn:'🔊 Звук: УВІМК.',soundOff:'🔇 Звук: ВИМК.'},
+ kk:{languageTitle:'ТІЛДІ ТАҢДАҢЫЗ',languageSubtitle:'Тілді кейін баптаулардан өзгертуге болады.',languageContinue:'ЖАЛҒАСТЫРУ',settingsTitle:'БАПТАУЛАР',settingsSubtitle:'Ойын тілін таңдаңыз',settingsBack:'АРТҚА',settings:'⚙️ Баптаулар',progress:'СІЗДІҢ ҮЛГЕРІМІҢІЗ',current:'АҒЫМДАҒЫ ДЕҢГЕЙ',passed:'ӨТКЕН ДЕҢГЕЙЛЕР',yourcoins:'МОНЕТАЛАРЫҢЫЗ',challengeLock:'15-ДЕҢГЕЙДЕ АШЫЛАДЫ',challengeOpen:'СЫНАҚ ҚОЛЖЕТІМДІ',challengeBottom:'15-ДЕҢГЕЙДЕ АШЫЛАДЫ',challengeTap:'ОЙНАУ ҮШІН БАСЫҢЫЗ',classic:'▶ КЛАССИКА',shop:'🛒 ДҮКЕН',play:'▶ Жалғастыру',pause:'ҮЗІЛІС',continue:'▶ Жалғастыру',toMenu:'⌂ Мәзірге',menu:'⌂',tip:'Құстарды түсі бойынша орналастыр!',level:'ДЕҢГЕЙ',next:'Келесі деңгей →',win:'ДЕҢГЕЙ ӨТІЛДІ!',reset:'Үлгерімді өшіру',musicOn:'🎵 Мәзір әуені: ҚОСУЛЫ',musicOff:'🎵 Мәзір әуені: ӨШІРУЛІ',soundOn:'🔊 Дыбыс: ҚОСУЛЫ',soundOff:'🔇 Дыбыс: ӨШІРУЛІ'}
+};
+function tr(key){return (LANG[currentLang]||LANG.ru)[key]||key}
+function applyLanguage(){
+ const d=LANG[currentLang]||LANG.ru;
+ $('languageTitle').textContent=d.languageTitle;$('languageSubtitle').textContent=d.languageSubtitle;$('languageContinue').textContent=d.languageContinue;
+ $('settingsTitle').textContent=d.settingsTitle;$('settingsSubtitle').textContent=d.settingsSubtitle;$('settingsBack').textContent=d.settingsBack;
+ $('menuSettings').textContent=d.settings;$('pauseSettings').textContent=d.settings;
+ $('menuStats').querySelector('.menu-stats-title').textContent=d.progress;
+ const labels=$('menuStats').querySelectorAll('.menu-stat span');if(labels[0])labels[0].textContent=d.current;if(labels[1])labels[1].textContent=d.passed;if(labels[2])labels[2].textContent=d.yourcoins;
+ $('playBtn').textContent=d.classic;$('menuShop').textContent=d.shop;$('levelInfo').querySelector('strong').childNodes[0].textContent=d.level+' ';
+ $('tip').textContent=d.tip;$('nextBtn').textContent=d.next;$('win').querySelector('h1').textContent=d.win;
+ $('resetSave').textContent=d.reset;$('musicMenu').textContent=menuMusicOn?d.musicOn:d.musicOff;$('soundMenu').textContent=sound?d.soundOn:d.soundOff;
+ document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('active',b.dataset.lang===currentLang));
+ updateMenuStats();
+}
+function chooseLanguage(lang){currentLang=lang;localStorage.setItem('birdSortLanguage',lang);applyLanguage()}
+function openSettings(from){$('settingsScreen').dataset.from=from;$('settingsScreen').style.display='flex';$('menu').style.display='none';$('pause').style.display='none';applyLanguage()}
+
+function beep(f=550,d=.1,type='sine'){if(!sound)return;try{let A=window.AudioContext||window.webkitAudioContext;if(!A)return;let a=beep.ctx||(beep.ctx=new A());if(a.state==='suspended')a.resume();let o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.linearRampToValueAtTime(.075,a.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d+.02)}catch(e){}}
+
+// Нежная фоновая мелодия меню создаётся встроенными звуками — интернет не нужен.
+let menuMusicOn=false, musicTimer=null, musicStep=0, musicGain=null;
+const menuMelody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+function musicNote(){
+ if(!menuMusicOn)return;
+ try{
+  const A=window.AudioContext||window.webkitAudioContext;
+  if(!A)return;
+  const ctx=beep.ctx||(beep.ctx=new A());
+  if(ctx.state==='suspended')ctx.resume();
+  if(!musicGain){musicGain=ctx.createGain();musicGain.gain.value=.0001;musicGain.connect(ctx.destination)}
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  const now=ctx.currentTime;
+  osc.type='sine';osc.frequency.setValueAtTime(menuMelody[musicStep%menuMelody.length],now);
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.linearRampToValueAtTime(.045,now+.07);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+.62);
+  osc.connect(gain);gain.connect(musicGain);osc.start(now);osc.stop(now+.66);
+  // Тихая гармония добавляет мягкое музыкальное сопровождение.
+  if(musicStep%4===0){
+   const pad=ctx.createOscillator(),pg=ctx.createGain();
+   pad.type='triangle';pad.frequency.value=menuMelody[musicStep%menuMelody.length]/2;
+   pg.gain.setValueAtTime(.0001,now);pg.gain.linearRampToValueAtTime(.012,now+.12);
+   pg.gain.exponentialRampToValueAtTime(.0001,now+1.05);
+   pad.connect(pg);pg.connect(musicGain);pad.start(now);pad.stop(now+1.1);
+  }
+  musicStep++;
+ }catch(e){}
+ musicTimer=setTimeout(musicNote,430);
+}
+function startMenuMusic(){
+ if(menuMusicOn)return;
+ menuMusicOn=true;
+ $('musicMenu').textContent='🎵 Музыка меню: ВКЛ';
+ musicNote();
+}
+function stopMenuMusic(){
+ menuMusicOn=false;
+ if(musicTimer)clearTimeout(musicTimer);
+ musicTimer=null;
+ $('musicMenu').textContent='🎵 Музыка меню: ВЫКЛ';
+}
+
+function stopChallengeTimer(){if(challengeTimer){clearInterval(challengeTimer);challengeTimer=null}}
+function updateChallengeClock(){
+ if(!challengeActive)return;
+ if($('pause').style.display==='flex')return;
+ const left=Math.max(0,(challengeDeadline-Date.now())/1000);
+ const seconds=Math.ceil(left);
+ $('tip').innerHTML='<span class="challenge-clock '+(left<=10?'danger':'')+'">💣 СПАСИ ПТИЧКУ · '+seconds+' сек.</span>';
+ if(left<=0){
+  stopChallengeTimer();challengeActive=false;locked=true;
+  $('challengeFail').style.display='flex';beep(95,.65,'sawtooth');
+ }
+}
+function startChallenge(){
+ if(level<15){toast(tr('challengeBottom')+'! Осталось: '+(15-level));beep(220);return}
+ stopChallengeTimer();challengeActive=true;challengeRewarded=false;challengeBombSaved=false;locked=false;
+ $('menu').style.display='none';$('challengeWin').style.display='none';$('challengeFail').style.display='none';
+ $('pause').style.display='none';newLevel();
+ const candidates=stacks.map((stack,index)=>stack.length?index:-1).filter(index=>index>=0);
+ bombStack=candidates[Math.floor(Math.random()*candidates.length)];
+ challengeDeadline=Date.now()+30000;
+ render();updateChallengeClock();challengeTimer=setInterval(updateChallengeClock,100);
+ toast('Спаси птичку с бомбой за 30 секунд!');
+ stopMenuMusic();beep(760,.18,'triangle');
+}
+function endChallengeWin(){
+ if(!challengeActive)return;
+ stopChallengeTimer();challengeActive=false;locked=true;
+ if(!challengeRewarded){coins+=50;challengeRewarded=true;save();render()}
+ $('challengeWin').style.display='flex';beep(980,.35,'triangle');
+}
+function leaveChallenge(){
+ stopChallengeTimer();challengeActive=false;locked=false;bombStack=-1;challengeBombSaved=false;
+ $('challengeWin').style.display='none';$('challengeFail').style.display='none';
+ $('pause').style.display='none';$('menu').style.display='flex';
+ $('tip').textContent=tr('tip');
+ if(menuMusicOn)musicNote();
+}
+function save(){try{const data={version:2,level,coins,stacks,extra,undos,savedAt:Date.now()};localStorage.setItem('birdSortFullSave',JSON.stringify(data));localStorage.setItem('birdSortFullSave_backup',JSON.stringify(data));return true}catch(e){toast('Не удалось сохранить прогресс в этом режиме браузера');return false}}
+function restore(){try{let raw=localStorage.getItem('birdSortFullSave')||localStorage.getItem('birdSortFullSave_backup');let s=raw?JSON.parse(raw):null;if(s){level=Math.max(1,Number(s.level)||1);coins=s.coins??120;stacks=Array.isArray(s.stacks)?s.stacks:[];extra=s.extra||0;undos=s.undos??3;return true}}catch(e){}return false}
+function bird(c,i,isBomb=false){return `<div class="bird${isBomb?' bomb-carrier':''}" style="--delay:${i*.13}s">${isBomb?'<span class="bird-bomb">💣</span>':''}<svg viewBox="0 0 64 64"><ellipse cx="30" cy="40" rx="22" ry="17" fill="${C[c]}"/><circle cx="43" cy="23" r="13" fill="${C[c]}"/><path class="wing" d="M25 35q-22-11-18 5 8 12 23 5" fill="${shade(C[c])}" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><path d="M53 22l10 5-11 5z" fill="#f3a12f"/><circle class="eye" cx="47" cy="20" r="3" fill="white"/><circle class="eye" cx="48" cy="20" r="1.5" fill="#39251a"/><path d="M20 54l-3 6m14-6 2 6" stroke="#ad642d" stroke-width="3" stroke-linecap="round"/><path d="M19 29q-9-10-12-2" stroke="white" stroke-width="3" opacity=".4" fill="none"/></svg></div>`}
+function shade(hex){let n=parseInt(hex.slice(1),16);return '#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.max(0,v-35).toString(16).padStart(2,'0')).join('')}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function newLevel(){let n=Math.min(3+Math.floor((level-1)/2),8),all=[];for(let c=0;c<n;c++)for(let j=0;j<4;j++)all.push(c);shuffle(all);stacks=[];for(let i=0;i<n;i++)stacks.push(all.slice(i*4,i*4+4));stacks.push([],[]);extra=0;selected=-1;history=[];locked=false;render();save()}
+function updateMenuStats(){
+ $('menuLevel').textContent=level;
+ $('menuPassed').textContent=Math.max(0,level-1);
+ $('menuCoins').textContent=coins+' 🪙';
+ const challenge=$('challengeBtn');
+ if(challenge){
+  const open=level>=15;
+  challenge.classList.toggle('unlocked',open);
+  challenge.querySelector('.challenge-top').textContent=open?tr('challengeOpen'):tr('challengeLock');
+  challenge.querySelector('.challenge-bottom').textContent=open?tr('challengeTap'):tr('challengeBottom');
+  challenge.setAttribute('aria-label',open?tr('challengeOpen'):tr('challengeBottom'));
+ }
+}
+function render(){updateMenuStats();$('level').textContent=level;$('coins').textContent=coins;if($('shopCoins'))$('shopCoins').textContent=coins;$('field').innerHTML='';$('field').style.gridTemplateColumns=innerWidth>=650?'repeat(4,minmax(0,1fr))':'repeat(2,minmax(0,1fr))';stacks.forEach((s,i)=>{let b=document.createElement('button');b.className='perch'+(!s.length?' empty':'')+(selected===i?' selected':'');b.setAttribute('aria-label','Ветка '+(i+1));b.innerHTML='<div class="birds">'+s.map((c,j)=>bird(c,j,challengeActive&&!challengeBombSaved&&i===bombStack&&j===s.length-1)).join('')+'</div>'+(s.length===0?'<span class="crack"></span><span class="breakfx"><i></i><i></i><i></i><i></i></span>':'');b.onclick=()=>tap(i);$('field').appendChild(b)});$('undoBtn').disabled=!history.length||undos<=0}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toast.tm);toast.tm=setTimeout(()=>$('toast').classList.remove('show'),1700)}
+function flyBird(fromIndex,toIndex){
+ const fromPerch=$('field').children[fromIndex];
+ const fromBird=fromPerch?.querySelector('.bird:last-child');
+ if(!fromBird)return;
+ const a=fromBird.getBoundingClientRect();
+ const flyer=fromBird.cloneNode(true);
+ flyer.classList.add('bird-flight');
+ flyer.style.left=a.left+'px';flyer.style.top=a.top+'px';
+ flyer.style.width=a.width+'px';flyer.style.height=a.height+'px';
+ document.body.appendChild(flyer);
+ requestAnimationFrame(()=>{
+  const toPerch=$('field').children[toIndex];
+  const toBird=toPerch?.querySelector('.bird:last-child');
+  if(!toBird){flyer.remove();return}
+  const b=toBird.getBoundingClientRect();
+  const dx=b.left-a.left,dy=b.top-a.top;
+  const anim=flyer.animate([
+   {transform:'translate3d(0,0,0) scale(1)',offset:0},
+   {transform:`translate3d(${dx*.42}px,${dy*.42-72}px,0) scale(1.13)`,offset:.48},
+   {transform:`translate3d(${dx}px,${dy}px,0) scale(1)`,offset:1}
+  ],{duration:560,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
+  anim.onfinish=()=>flyer.remove();
+ });
+}
+function tap(i){
+ if(locked)return;
+ let dst=stacks[i];
+ if(selected<0){if(!dst.length){toast('Выбери ветку с птичками');return}selected=i;beep(640);render();return}
+ if(selected===i){selected=-1;render();return}
+ let src=stacks[selected],c=src[src.length-1];
+ if(dst.length>=4){toast('На ветке уже 4 птички');beep(180);return}
+ if(dst.length&&dst[dst.length-1]!==c){toast('Нужен такой же цвет!');beep(180);return}
+
+ const from=selected,to=i;
+ const rescuedBomb=challengeActive&&!challengeBombSaved&&from===bombStack;
+ const field=$('field');
+ const oldSource=field.children[from];
+ const oldBird=oldSource?.querySelector('.bird:last-child');
+ let flight=null, startRect=null;
+ if(oldBird){
+  startRect=oldBird.getBoundingClientRect();
+  flight=document.createElement('div');
+  flight.className='bird-flight-overlay';
+  flight.innerHTML=oldBird.innerHTML;
+  Object.assign(flight.style,{
+   position:'fixed',left:startRect.left+'px',top:startRect.top+'px',
+   width:startRect.width+'px',height:startRect.height+'px',
+   zIndex:'2147483000',pointerEvents:'none',margin:'0',
+   display:'block',transform:'translate3d(0,0,0)',transformOrigin:'50% 50%'
+  });
+  document.body.appendChild(flight);
+ }
+ history.push(JSON.stringify(stacks));
+ dst.push(src.pop());
+ const emptied=src.length===0;
+ selected=-1;beep(760,.12,'triangle');
+ if(rescuedBomb){
+  challengeBombSaved=true;bombStack=-1;stopChallengeTimer();
+ }
+ render();
+ if(rescuedBomb){$('tip').textContent='🐦 Птичка спасена! Собери остальных';toast('💛 Ты спас птичку! Продолжай сортировку.');beep(920,.28,'sine')}
+
+ if(flight&&startRect){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const target=$('field').children[to]?.querySelector('.bird:last-child');
+   if(!target){flight.remove();return}
+   const endRect=target.getBoundingClientRect();
+   const dx=endRect.left-startRect.left,dy=endRect.top-startRect.top;
+   try{
+    const anim=flight.animate([
+     {transform:'translate3d(0,0,0) rotate(0deg) scale(.92)',offset:0},
+     {transform:`translate3d(${dx*.25}px,${dy*.25-88}px,0) rotate(-12deg) scale(1.18)`,offset:.28},
+     {transform:`translate3d(${dx*.72}px,${dy*.72-65}px,0) rotate(9deg) scale(1.12)`,offset:.72},
+     {transform:`translate3d(${dx}px,${dy}px,0) rotate(0deg) scale(1)`,offset:1}
+    ],{duration:760,easing:'cubic-bezier(.18,.72,.24,1)',fill:'forwards'});
+    anim.onfinish=()=>{flight.remove();target.classList.remove('bird-landed');void target.offsetWidth;target.classList.add('bird-landed');setTimeout(()=>target.classList.remove('bird-landed'),550)};
+    anim.oncancel=()=>flight.remove();
+   }catch(e){flight.remove()}
+  }));
+ }
+ const branchEl=$('field').children[from];
+ if(branchEl){
+  // Start only after the new branch has been painted; otherwise mobile browsers
+  // can skip the first animation frame after innerHTML replacement.
+  requestAnimationFrame(()=>{
+   requestAnimationFrame(()=>{
+    if(!branchEl.isConnected)return;
+    branchEl.classList.remove('shaking','breaking');
+    void branchEl.offsetWidth;
+    if(emptied){
+     branchEl.classList.add('breaking');
+     // Visible wood splinters fly independently of the branch's layout/overflow.
+     const r=branchEl.getBoundingClientRect();
+     const burst=document.createElement('div');
+     burst.className='wood-burst-overlay';
+     burst.style.left=(r.left+r.width/2)+'px';
+     burst.style.top=(r.top+r.height-20)+'px';
+     document.body.appendChild(burst);
+     for(let n=0;n<8;n++){
+      const chip=document.createElement('i');
+      burst.appendChild(chip);
+      const angle=(-165+n*23)*Math.PI/180;
+      const distance=38+(n%3)*17;
+      chip.animate([
+       {transform:'translate(-50%,-50%) scale(.45) rotate(0deg)',opacity:0},
+       {transform:'translate(-50%,-50%) scale(1.15) rotate(25deg)',opacity:1,offset:.18},
+       {transform:`translate(calc(-50% + ${Math.cos(angle)*distance}px),calc(-50% + ${Math.sin(angle)*distance-24}px)) rotate(${(n%2?1:-1)*220}deg) scale(.8)`,opacity:0}
+      ],{duration:900+(n%3)*100,delay:n*12,easing:'cubic-bezier(.15,.65,.3,1)',fill:'forwards'});
+     }
+     setTimeout(()=>{burst.remove();branchEl.classList.remove('breaking')},1250);
+     beep(230,.22,'sawtooth');
+    }else{
+     branchEl.classList.add('shaking');
+     branchEl.animate([
+      {transform:'translateX(0) rotate(0deg)'},
+      {transform:'translateX(-8px) rotate(-3deg)'},
+      {transform:'translateX(8px) rotate(3deg)'},
+      {transform:'translateX(-6px) rotate(-2deg)'},
+      {transform:'translateX(5px) rotate(2deg)'},
+      {transform:'translateX(0) rotate(0deg)'}
+     ],{duration:620,easing:'ease-in-out'});
+     setTimeout(()=>branchEl.classList.remove('shaking'),700);
+    }
+   });
+  });
+ }
+ save();check()
+}
+function check(){if(stacks.every(s=>!s.length||(s.length===4&&s.every(c=>c===s[0])))){
+ if(challengeActive){endChallengeWin();return}
+ locked=true;coins+=25;save();beep(850,.25);setTimeout(()=>{$('winText').textContent='Отлично! Ты получил +25 монет. Всего: '+coins+' 🪙';$('win').style.display='flex'},400)
+}}
+function spend(n){if(coins<n){toast('Не хватает монет!');beep(180);return false}coins-=n;return true}
+$('undoBtn').onclick=()=>{if(!history.length||undos<=0){toast('Нет доступных отмен');return}stacks=JSON.parse(history.pop());undos--;selected=-1;render();save();beep(430)};
+$('hintBtn').onclick=()=>{let m=null;for(let a=0;a<stacks.length;a++){let s=stacks[a];if(!s.length)continue;let c=s.at(-1);for(let b=0;b<stacks.length;b++){let d=stacks[b];if(a!==b&&d.length<4&&(!d.length||d.at(-1)===c)){m=[a,b];break}}if(m)break}if(m){selected=m[0];render();toast('Перенеси птичку на ветку №'+(m[1]+1));beep(700)}else toast('Подходящих ходов нет')};
+$('addBtn').onclick=()=>{if(!spend(60))return;stacks.push([]);extra++;render();save();beep(580);toast('Новая ветка добавлена!')};
+$('shuffleBtn').onclick=()=>{if(!spend(35))return;let a=stacks.flat();shuffle(a);stacks=stacks.map(s=>s.length?[]:[]);let k=0;for(let i=0;i<stacks.length;i++){if(i<Math.max(1,stacks.length-2))for(let j=0;j<4&&k<a.length;j++)stacks[i].push(a[k++])}while(k<a.length){let ix=stacks.findIndex(s=>s.length<4);if(ix<0){stacks.push([]);ix=stacks.length-1}stacks[ix].push(a[k++])}history=[];selected=-1;render();save();beep(500);toast('Птички перемешаны')};
+$('restartBtn').onclick=()=>{if(confirm('Начать уровень заново?')){if(challengeActive){startChallenge()}else newLevel()}};
+$('homeBtn').onclick=()=>{$('menu').style.display='flex';if(menuMusicOn)musicNote()};
+$('pauseBtn').onclick=()=>$('pause').style.display='flex';
+$('continueBtn').onclick=()=>$('pause').style.display='none';
+$('pauseMenuBtn').onclick=()=>{$('pause').style.display='none';$('menu').style.display='flex';if(menuMusicOn)musicNote()};
+$('musicMenu').onclick=()=>{if(menuMusicOn)stopMenuMusic();else startMenuMusic()};
+$('menuSettings').onclick=()=>openSettings('menu');$('pauseSettings').onclick=()=>openSettings('pause');$('settingsBack').onclick=()=>{const from=$('settingsScreen').dataset.from;$('settingsScreen').style.display='none';$(from==='pause'?'pause':'menu').style.display='flex'};
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>chooseLanguage(b.dataset.lang));$('languageContinue').onclick=()=>{$('languageScreen').style.display='none';$('menu').style.display='flex';applyLanguage()};
+$('playBtn').onclick=()=>{stopChallengeTimer();challengeActive=false;bombStack=-1;challengeBombSaved=false;$('tip').textContent=tr('tip');$('menu').style.display='none';stopMenuMusic();started=true;beep(620)};
+$('challengeBtn').onclick=startChallenge;
+$('challengeRetry').onclick=startChallenge;
+$('challengeWinMenu').onclick=leaveChallenge;
+$('challengeFailMenu').onclick=leaveChallenge;
+$('nextBtn').onclick=()=>{level++;save();$('win').style.display='none';newLevel();beep(700)};
+$('soundMenu').onclick=()=>{sound=!sound;$('soundMenu').textContent=sound?tr('soundOn'):tr('soundOff');beep(600)};
+function openShop(){$('shopCoins').textContent=coins;$('shop').style.display='flex';beep(520)}
+function closeShop(){$('shop').style.display='none'}
+$('openShop').onclick=openShop;$('menuShop').onclick=()=>{$('menu').style.display='none';openShop()};
+$('closeShop').onclick=closeShop;$('shopBack').onclick=closeShop;
+$('watchAd').onclick=()=>{let b=$('watchAd');if(b.disabled)return;b.disabled=true;let old=b.textContent,n=5;b.textContent=n+'s';toast('Демо-реклама: подожди немного');let timer=setInterval(()=>{n--;b.textContent=n+'s';if(n<=0){clearInterval(timer);coins+=10;save();render();$('shopCoins').textContent=coins;b.textContent='✓ +10';toast('Награда получена: +10 монет!');beep(880,.2);setTimeout(()=>{b.disabled=false;b.textContent=old},1300)}},1000)};
+document.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>toast('Покупки пока не подключены — это демо-магазин'));
+$('resetSave').onclick=()=>{if(confirm('Удалить сохранённый прогресс?')){localStorage.removeItem('birdSortFullSave');level=1;coins=120;undos=3;newLevel();toast('Прогресс сброшен')}};
+window.addEventListener('resize',render);
+const hadSave=restore();if(!stacks.length)newLevel();else{render();save()}if(currentLang){applyLanguage()}else{$('languageScreen').style.display='flex';$('menu').style.display='none';currentLang='ru';applyLanguage();currentLang=''}
+// Дополнительное автосохранение при сворачивании вкладки или закрытии игры.
+window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+let pct=0;const loadStart=Date.now(),loadDuration=3800;let timer=setInterval(()=>{let t=Math.min(1,(Date.now()-loadStart)/loadDuration);pct=Math.round((1-Math.pow(1-t,2.4))*100);$('loadbar').style.width=pct+'%';$('loadtext').textContent='ЗАГРУЗКА... '+pct+'%';if(t>=1){clearInterval(timer);setTimeout(()=>{$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),500)},350)}},50);
+})();
+</script></body></html>
