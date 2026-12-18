@@ -164,6 +164,15 @@ footer{z-index:2;flex-shrink:0;min-height:72px;padding:8px 10px calc(11px + env(
 .lang-choice{border:2px solid #e8bb78;border-radius:15px;padding:13px 8px;background:#fff3d8;color:#8b4a20;font-weight:950;font-size:16px;box-shadow:0 3px 0 #d9a66a}
 .lang-choice.active{background:linear-gradient(#ffe49a,#f3b84f);border-color:#c77a25;box-shadow:0 0 0 3px #ffd36b}
 .settings-btn{margin:5px}
+
+.leaderboard-btn{margin:5px;background:linear-gradient(#fff0bd,#f3c66e);border:2px solid #dca34e;color:#8b4a20;border-radius:14px;padding:10px 18px;font-weight:950;box-shadow:0 3px 0 #bd8138}
+.leaderboard-list{max-height:48dvh;overflow:auto;text-align:left;margin:12px 0;padding:0 4px}
+.leader-row{display:flex;align-items:center;gap:9px;padding:9px 10px;margin:5px 0;border-radius:12px;background:#fff3d8;border:1px solid #efd09a;font-weight:850;color:#87451f}
+.leader-row .rank{width:30px;text-align:center;font-weight:1000}.leader-row .nick{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.leader-row .score{font-weight:1000;color:#a95821}
+.leader-row.me{background:#ffdf91;border-color:#d99531}
+.name-input{width:100%;padding:13px;border:2px solid #e6b66e;border-radius:13px;background:#fffaf0;color:#75401f;font:inherit;font-weight:800;text-align:center;font-size:18px;outline:none}
+.firebase-status{font-size:11px;color:#98704b;min-height:16px;margin-top:8px}
+
 </style></head>
 <body><div id="game">
 <header>
@@ -187,7 +196,7 @@ footer{z-index:2;flex-shrink:0;min-height:72px;padding:8px 10px calc(11px + env(
   <div class="menu-stat" style="grid-column:1/-1"><b id="menuCoins">120 🪙</b><span>ТВОИ МОНЕТЫ</span></div>
  </div>
 </div>
-<button class="challenge-btn" id="challengeBtn"><span class="challenge-top">РАЗБЛОКИРОВАТЬ НА УРОВНЕ 15</span><span class="challenge-main">♛ ИСПЫТАНИЕ</span><span class="challenge-bottom">ОТКРОЕТСЯ НА 15 УРОВНЕ</span></button><button class="primary" id="playBtn">▶ КЛАССИКА</button><button class="secondary" id="menuShop">🛒 МАГАЗИН</button><button class="secondary settings-btn" id="menuSettings">⚙️ Настройки</button><div><button class="secondary" id="musicMenu">🎵 Музыка меню: ВЫКЛ</button><button class="secondary" id="soundMenu">🔊 Звук: ВКЛ</button><button class="secondary" id="resetSave">Сбросить прогресс</button></div></div></div>
+<button class="challenge-btn" id="challengeBtn"><span class="challenge-top">РАЗБЛОКИРОВАТЬ НА УРОВНЕ 15</span><span class="challenge-main">♛ ИСПЫТАНИЕ</span><span class="challenge-bottom">ОТКРОЕТСЯ НА 15 УРОВНЕ</span></button><button class="primary" id="playBtn">▶ КЛАССИКА</button><button class="secondary" id="menuShop">🛒 МАГАЗИН</button><button class="leaderboard-btn" id="leaderboardOpen">🏆 ТОП 100 УРОВНЕЙ</button><div class="firebase-status" id="cloudStatus">Подключение к таблице рекордов...</div><button class="secondary settings-btn" id="menuSettings">⚙️ Настройки</button><div><button class="secondary" id="musicMenu">🎵 Музыка меню: ВЫКЛ</button><button class="secondary" id="soundMenu">🔊 Звук: ВКЛ</button><button class="secondary" id="resetSave">Сбросить прогресс</button></div></div></div>
 <div class="screen" id="pause" style="display:none"><div class="panel"><div class="logo">⏸️</div><h1>ПАУЗА</h1><p>Игра остановлена</p><button class="primary" id="continueBtn">▶ Продолжить</button><div><button class="secondary" id="pauseSettings">⚙️ Настройки</button><button class="secondary" id="pauseMenuBtn">⌂ В меню</button></div></div></div>
 <div class="screen" id="win" style="display:none"><div class="panel"><div class="logo">🏆</div><h1>УРОВЕНЬ ПРОЙДЕН!</h1><p id="winText">Отличная работа! +25 монет</p><button class="primary" id="nextBtn">Следующий уровень →</button></div></div>
 <div class="screen" id="shop" style="display:none">
@@ -212,9 +221,31 @@ footer{z-index:2;flex-shrink:0;min-height:72px;padding:8px 10px calc(11px + env(
 <div class="screen" id="challengeFail" style="display:none"><div class="panel challenge-panel"><div class="logo">💥</div><h1>НЕ УСПЕЛ СПАСТИ ПТИЧКУ!</h1><p>Время вышло. Попробуй ещё раз — бомба может оказаться у другой птички!</p><button class="primary" id="challengeRetry">↻ ПОПРОБОВАТЬ ЕЩЁ</button><div><button class="secondary" id="challengeFailMenu">В МЕНЮ</button></div></div></div>
 <div class="screen" id="languageScreen" style="display:none;z-index:30"><div class="panel language-panel"><div class="logo">🌍</div><h1 id="languageTitle">ВЫБЕРИ ЯЗЫК</h1><p id="languageSubtitle">Язык можно будет изменить позже в настройках.</p><div class="language-options"><button class="lang-choice" data-lang="ru">🇷🇺 Русский</button><button class="lang-choice" data-lang="en">🇬🇧 English</button><button class="lang-choice" data-lang="uk">🇺🇦 Українська</button><button class="lang-choice" data-lang="kk">🇰🇿 Қазақша</button></div><button class="primary" id="languageContinue">ПРОДОЛЖИТЬ</button></div></div>
 <div class="screen" id="settingsScreen" style="display:none;z-index:25"><div class="panel language-panel"><div class="logo">⚙️</div><h1 id="settingsTitle">НАСТРОЙКИ</h1><p id="settingsSubtitle">Выбери язык игры</p><div class="language-options"><button class="lang-choice" data-lang="ru">🇷🇺 Русский</button><button class="lang-choice" data-lang="en">🇬🇧 English</button><button class="lang-choice" data-lang="uk">🇺🇦 Українська</button><button class="lang-choice" data-lang="kk">🇰🇿 Қазақша</button></div><button class="primary" id="settingsBack">НАЗАД</button></div></div>
+<div class="screen" id="nicknameScreen" style="display:none;z-index:40"><div class="panel language-panel"><div class="logo">🐦</div><h1 id="nicknameTitle">ТВОЙ НИК</h1><p id="nicknameHint">Придумай ник перед первой игрой. Он будет показан в таблице рекордов.</p><input class="name-input" id="nicknameInput" maxlength="16" minlength="3" autocomplete="nickname" placeholder="Например: BirdMaster"><button class="primary" id="nicknameSave">СОХРАНИТЬ ИГРАТЬ</button><div class="firebase-status" id="nicknameStatus">Ник можно использовать от 3 до 16 символов.</div></div></div>
+<div class="screen" id="leaderboardScreen" style="display:none;z-index:35"><div class="panel language-panel"><div class="logo">🏆</div><h1 id="leaderboardTitle">ТОП 100 ИГРОКОВ</h1><p id="leaderboardSubtitle">Рейтинг по самому высокому уровню</p><div class="firebase-status" id="leaderboardStatus">Загрузка...</div><div class="leaderboard-list" id="leaderboardList"></div><button class="primary" id="leaderboardRefresh">↻ ОБНОВИТЬ</button><button class="secondary" id="leaderboardBack">НАЗАД</button></div></div>
 <div id="loading"><div class="loadbox"><div class="loadlogo">🐦</div><div class="loadtitle">BIRD SORT</div><div class="version-tag">VERSION 1.0 BETA</div><div class="bar"><span id="loadbar"></span></div><div class="loadtext" id="loadtext">ЗАГРУЗКА... 0%</div></div></div>
 </div>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getDatabase, ref, set, get, query, orderByChild, limitToLast, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+const firebaseConfig = {
+ apiKey: "AIzaSyC1M9kLfIn7GLDcWamxR5K_EcFi_sNuZkQ",
+ authDomain: "gamestop-fad50.firebaseapp.com",
+ databaseURL: "https://gamestop-fad50-default-rtdb.firebaseio.com",
+ projectId: "gamestop-fad50",
+ storageBucket: "gamestop-fad50.firebasestorage.app",
+ messagingSenderId: "710877966087",
+ appId: "1:710877966087:web:81f237f5ac845b2f8e1fa2",
+ measurementId: "G-BH7XX7DVKN"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const firebaseAuth = getAuth(firebaseApp);
+const leaderboardDB = getDatabase(firebaseApp);
+let firebaseUser = null;
+let leaderboardReady = false;
+const firebaseReady = signInAnonymously(firebaseAuth).then(cred=>{firebaseUser=cred.user;leaderboardReady=true;setCloudStatus('☁️ Онлайн — рекорды синхронизируются');return cred.user;}).catch(err=>{setCloudStatus('Нет связи с Firebase: '+(err.code||'ошибка'));throw err;});
+function setCloudStatus(msg){const el=document.getElementById('cloudStatus');if(el)el.textContent=msg;const n=document.getElementById('nicknameStatus');if(n)n.textContent=msg;}
 (()=>{
 const C=['#f65e42','#25a7dc','#f3c333','#9361c9','#62b94d','#ee79a7','#24bcae','#9a6846'];
 let level=1,coins=120,stacks=[],selected=-1,history=[],sound=true,started=false,locked=false,extra=0,undos=3;
@@ -223,6 +254,8 @@ let bombStack=-1,challengeBombSaved=false;
 
 const $=x=>document.getElementById(x);
 let currentLang=localStorage.getItem('birdSortLanguage')||'';
+let playerNickname=localStorage.getItem('birdSortNickname')||'';
+let leaderboardBusy=false;
 const LANG={
  ru:{languageTitle:'ВЫБЕРИ ЯЗЫК',languageSubtitle:'Язык можно будет изменить позже в настройках.',languageContinue:'ПРОДОЛЖИТЬ',settingsTitle:'НАСТРОЙКИ',settingsSubtitle:'Выбери язык игры',settingsBack:'НАЗАД',settings:'⚙️ Настройки',progress:'ТВОЙ ПРОГРЕСС',current:'ТЕКУЩИЙ УРОВЕНЬ',passed:'ПРОЙДЕНО УРОВНЕЙ',yourcoins:'ТВОИ МОНЕТЫ',challengeLock:'РАЗБЛОКИРОВАТЬ НА УРОВНЕ 15',challengeOpen:'ИСПЫТАНИЕ ДОСТУПНО',challengeBottom:'ОТКРОЕТСЯ НА 15 УРОВНЕ',challengeTap:'НАЖМИ, ЧТОБЫ ОТКРЫТЬ',classic:'▶ КЛАССИКА',shop:'🛒 МАГАЗИН',play:'▶ Продолжить',pause:'ПАУЗА',continue:'▶ Продолжить',toMenu:'⌂ В меню',menu:'⌂',tip:'Расставь птичек по цветам!',level:'УРОВЕНЬ',next:'Следующий уровень →',win:'УРОВЕНЬ ПРОЙДЕН!',reset:'Сбросить прогресс',musicOn:'🎵 Музыка меню: ВКЛ',musicOff:'🎵 Музыка меню: ВЫКЛ',soundOn:'🔊 Звук: ВКЛ',soundOff:'🔇 Звук: ВЫКЛ'},
  en:{languageTitle:'CHOOSE LANGUAGE',languageSubtitle:'You can change the language later in Settings.',languageContinue:'CONTINUE',settingsTitle:'SETTINGS',settingsSubtitle:'Choose game language',settingsBack:'BACK',settings:'⚙️ Settings',progress:'YOUR PROGRESS',current:'CURRENT LEVEL',passed:'LEVELS COMPLETED',yourcoins:'YOUR COINS',challengeLock:'UNLOCK AT LEVEL 15',challengeOpen:'CHALLENGE AVAILABLE',challengeBottom:'UNLOCKS AT LEVEL 15',challengeTap:'TAP TO PLAY',classic:'▶ CLASSIC',shop:'🛒 SHOP',play:'▶ Continue',pause:'PAUSED',continue:'▶ Continue',toMenu:'⌂ Main menu',menu:'⌂',tip:'Sort the birds by color!',level:'LEVEL',next:'Next level →',win:'LEVEL COMPLETE!',reset:'Reset progress',musicOn:'🎵 Menu music: ON',musicOff:'🎵 Menu music: OFF',soundOn:'🔊 Sound: ON',soundOff:'🔇 Sound: OFF'},
@@ -328,6 +361,16 @@ function leaveChallenge(){
  $('tip').textContent=tr('tip');
  if(menuMusicOn)musicNote();
 }
+function showNickname(){ $('nicknameScreen').style.display='flex';$('menu').style.display='none';$('nicknameInput').value=playerNickname||''; }
+function cleanNickname(v){return String(v||'').trim().replace(/\s+/g,' ').replace(/[^\p{L}\p{N}_ -]/gu,'').slice(0,16)}
+async function saveNickname(){const nick=cleanNickname($('nicknameInput').value);if(nick.length<3){$('nicknameStatus').textContent='Ник должен содержать минимум 3 символа.';return}playerNickname=nick;localStorage.setItem('birdSortNickname',nick);$('nicknameScreen').style.display='none';$('menu').style.display='flex';$('cloudStatus').textContent='Ник: '+nick+' · подключаем рекорды...';try{await firebaseReady;await publishLeaderboard()}catch(e){$('cloudStatus').textContent='Ник сохранён на устройстве. Проверь настройки Firebase.'}}
+async function publishLeaderboard(){if(!firebaseUser||!playerNickname)return;const path=ref(leaderboardDB,'leaderboard/'+firebaseUser.uid);const snap=await get(path);const old=snap.exists()?snap.val():{};const best=Math.max(Number(old.level)||1,Number(level)||1);await set(path,{uid:firebaseUser.uid,nickname:playerNickname,level:best,updatedAt:Date.now()});$('cloudStatus').textContent='☁️ Онлайн · '+playerNickname+' · уровень '+best;}
+async function loadLeaderboard(){const status=$('leaderboardStatus'),list=$('leaderboardList');status.textContent='Подключение...';list.innerHTML='';try{await firebaseReady;const q=query(ref(leaderboardDB,'leaderboard'),orderByChild('level'),limitToLast(100));const snap=await get(q);let rows=[];snap.forEach(ch=>rows.push(ch.val()));rows.sort((a,b)=>(Number(b.level)||0)-(Number(a.level)||0)||(Number(a.updatedAt)||0)-(Number(b.updatedAt)||0));if(!rows.length){status.textContent='Пока нет игроков. Стань первым!';return}status.textContent='Показаны лучшие 100 игроков';list.innerHTML=rows.map((r,i)=>'<div class="leader-row '+(firebaseUser&&r.uid===firebaseUser.uid?'me':'')+'"><span class="rank">'+(i+1)+'</span><span class="nick"></span><span class="score">Ур. '+(Number(r.level)||1)+'</span></div>').join('');[...list.children].forEach((el,i)=>el.querySelector('.nick').textContent=String(rows[i].nickname||'Игрок'));}catch(e){status.textContent='Не удалось загрузить рейтинг. Проверь Firebase Authentication и правила базы данных.';}}
+$('nicknameSave').onclick=saveNickname;
+$('nicknameInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveNickname()});
+$('leaderboardOpen').onclick=()=>{$('menu').style.display='none';$('leaderboardScreen').style.display='flex';loadLeaderboard()};
+$('leaderboardRefresh').onclick=loadLeaderboard;
+$('leaderboardBack').onclick=()=>{$('leaderboardScreen').style.display='none';$('menu').style.display='flex'};
 function save(){try{const data={version:2,level,coins,stacks,extra,undos,savedAt:Date.now()};localStorage.setItem('birdSortFullSave',JSON.stringify(data));localStorage.setItem('birdSortFullSave_backup',JSON.stringify(data));return true}catch(e){toast('Не удалось сохранить прогресс в этом режиме браузера');return false}}
 function restore(){try{let raw=localStorage.getItem('birdSortFullSave')||localStorage.getItem('birdSortFullSave_backup');let s=raw?JSON.parse(raw):null;if(s){level=Math.max(1,Number(s.level)||1);coins=s.coins??120;stacks=Array.isArray(s.stacks)?s.stacks:[];extra=s.extra||0;undos=s.undos??3;return true}}catch(e){}return false}
 function bird(c,i,isBomb=false){return `<div class="bird${isBomb?' bomb-carrier':''}" style="--delay:${i*.13}s">${isBomb?'<span class="bird-bomb">💣</span>':''}<svg viewBox="0 0 64 64"><ellipse cx="30" cy="40" rx="22" ry="17" fill="${C[c]}"/><circle cx="43" cy="23" r="13" fill="${C[c]}"/><path class="wing" d="M25 35q-22-11-18 5 8 12 23 5" fill="${shade(C[c])}" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><path d="M53 22l10 5-11 5z" fill="#f3a12f"/><circle class="eye" cx="47" cy="20" r="3" fill="white"/><circle class="eye" cx="48" cy="20" r="1.5" fill="#39251a"/><path d="M20 54l-3 6m14-6 2 6" stroke="#ad642d" stroke-width="3" stroke-linecap="round"/><path d="M19 29q-9-10-12-2" stroke="white" stroke-width="3" opacity=".4" fill="none"/></svg></div>`}
@@ -493,13 +536,13 @@ $('continueBtn').onclick=()=>$('pause').style.display='none';
 $('pauseMenuBtn').onclick=()=>{$('pause').style.display='none';$('menu').style.display='flex';if(menuMusicOn)musicNote()};
 $('musicMenu').onclick=()=>{if(menuMusicOn)stopMenuMusic();else startMenuMusic()};
 $('menuSettings').onclick=()=>openSettings('menu');$('pauseSettings').onclick=()=>openSettings('pause');$('settingsBack').onclick=()=>{const from=$('settingsScreen').dataset.from;$('settingsScreen').style.display='none';$(from==='pause'?'pause':'menu').style.display='flex'};
-document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>chooseLanguage(b.dataset.lang));$('languageContinue').onclick=()=>{$('languageScreen').style.display='none';$('menu').style.display='flex';applyLanguage()};
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>chooseLanguage(b.dataset.lang));$('languageContinue').onclick=()=>{$('languageScreen').style.display='none';if(!playerNickname)showNickname();else $('menu').style.display='flex';applyLanguage()};
 $('playBtn').onclick=()=>{stopChallengeTimer();challengeActive=false;bombStack=-1;challengeBombSaved=false;$('tip').textContent=tr('tip');$('menu').style.display='none';stopMenuMusic();started=true;beep(620)};
 $('challengeBtn').onclick=startChallenge;
 $('challengeRetry').onclick=startChallenge;
 $('challengeWinMenu').onclick=leaveChallenge;
 $('challengeFailMenu').onclick=leaveChallenge;
-$('nextBtn').onclick=()=>{level++;save();$('win').style.display='none';newLevel();beep(700)};
+$('nextBtn').onclick=()=>{level++;save();$('win').style.display='none';newLevel();beep(700);publishLeaderboard().catch(()=>setCloudStatus('Не удалось отправить рекорд — проверь Firebase'))};
 $('soundMenu').onclick=()=>{sound=!sound;$('soundMenu').textContent=sound?tr('soundOn'):tr('soundOff');beep(600)};
 function openShop(){$('shopCoins').textContent=coins;$('shop').style.display='flex';beep(520)}
 function closeShop(){$('shop').style.display='none'}
@@ -509,7 +552,9 @@ $('watchAd').onclick=()=>{let b=$('watchAd');if(b.disabled)return;b.disabled=tru
 document.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>toast('Покупки пока не подключены — это демо-магазин'));
 $('resetSave').onclick=()=>{if(confirm('Удалить сохранённый прогресс?')){localStorage.removeItem('birdSortFullSave');level=1;coins=120;undos=3;newLevel();toast('Прогресс сброшен')}};
 window.addEventListener('resize',render);
-const hadSave=restore();if(!stacks.length)newLevel();else{render();save()}if(currentLang){applyLanguage()}else{$('languageScreen').style.display='flex';$('menu').style.display='none';currentLang='ru';applyLanguage();currentLang=''}
+const hadSave=restore();if(!stacks.length)newLevel();else{render();save()}if(currentLang){applyLanguage();if(!playerNickname)showNickname()}else{$('languageScreen').style.display='flex';$('menu').style.display='none';currentLang='ru';applyLanguage();currentLang=''}
+// Firebase auth is anonymous; once ready, publish the current best level.
+firebaseReady.then(()=>{if(playerNickname)publishLeaderboard().catch(()=>setCloudStatus('Ошибка отправки рекорда'))}).catch(()=>{});
 // Дополнительное автосохранение при сворачивании вкладки или закрытии игры.
 window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
 let pct=0;const loadStart=Date.now(),loadDuration=3800;let timer=setInterval(()=>{let t=Math.min(1,(Date.now()-loadStart)/loadDuration);pct=Math.round((1-Math.pow(1-t,2.4))*100);$('loadbar').style.width=pct+'%';$('loadtext').textContent='ЗАГРУЗКА... '+pct+'%';if(t>=1){clearInterval(timer);setTimeout(()=>{$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),500)},350)}},50);
