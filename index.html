@@ -176,11 +176,11 @@ footer{z-index:2;flex-shrink:0;min-height:72px;padding:8px 10px calc(11px + env(
 <main><div id="tip">Расставь птичек по цветам!</div><div id="field"></div></main>
 <footer>
  <button class="tool" id="undoBtn" title="Отменить ход">↶<small>3</small></button>
- <button class="tool" id="hintBtn" title="Подсказка">💡<small>20</small></button>
- <button class="tool" id="addBtn" title="Добавить ветку">＋<small>60</small></button>
- <button class="tool" id="shuffleBtn" title="Перемешать">⤨<small>35</small></button>
+ <button class="tool" id="hintBtn" title="Бесплатная подсказка">💡<small>БЕСПЛ.</small></button>
+ <button class="tool" id="addBtn" title="Добавить ветку — 10 монет">＋<small>10</small></button>
+ <button class="tool" id="shuffleBtn" title="Перемешать — 10 монет">⤨<small>10</small></button>
 </footer><div id="toast"></div>
-<div class="screen" id="menu"><div class="panel"><div class="logo">🐦🌳</div><h1>BIRD SORT</h1><div class="version-tag">VERSION 1.0 BETA</div><p>Собирай птичек одинакового цвета на ветках!</p>
+<div class="screen" id="menu"><div class="panel"><div class="logo">🐦🌳</div><h1>BIRD SORT</h1><div class="version-tag">ВЕРСИЯ 1.1 БЕТА</div><p>Собирай птичек одинакового цвета на ветках!</p>
 <div class="menu-stats" id="menuStats">
  <div class="menu-stats-title">ТВОЙ ПРОГРЕСС</div>
  <div class="menu-stats-grid">
@@ -210,11 +210,11 @@ footer{z-index:2;flex-shrink:0;min-height:72px;padding:8px 10px calc(11px + env(
   <button class="shopclose" id="shopBack">НАЗАД В ИГРУ</button>
  </div>
 </div>
-<div class="screen" id="challengeWin" style="display:none"><div class="panel challenge-panel"><div class="logo">🏆💣</div><h1>ИСПЫТАНИЕ ПРОЙДЕНО!</h1><p>Ты успел за 30 секунд! Награда: +50 монет ⭐</p><button class="primary" id="challengeWinMenu">В МЕНЮ</button></div></div>
+<div class="screen" id="challengeWin" style="display:none"><div class="panel challenge-panel"><div class="logo">🏆🐦</div><h1>ИСПЫТАНИЕ ПРОЙДЕНО!</h1><p>Все птички собраны! Награда: +50 монет ⭐</p><button class="primary" id="challengeWinMenu">В МЕНЮ</button></div></div>
 <div class="screen" id="challengeFail" style="display:none"><div class="panel challenge-panel"><div class="logo">💥</div><h1>НЕ УСПЕЛ СПАСТИ ПТИЧКУ!</h1><p>Время вышло. Попробуй ещё раз — бомба может оказаться у другой птички!</p><button class="primary" id="challengeRetry">↻ ПОПРОБОВАТЬ ЕЩЁ</button><div><button class="secondary" id="challengeFailMenu">В МЕНЮ</button></div></div></div>
 <div class="screen" id="languageScreen" style="display:none;z-index:30"><div class="panel language-panel"><div class="logo">🌍</div><h1 id="languageTitle">ВЫБЕРИ ЯЗЫК</h1><p id="languageSubtitle">Язык можно будет изменить позже в настройках.</p><div class="language-options"><button class="lang-choice" data-lang="ru">🇷🇺 Русский</button><button class="lang-choice" data-lang="en">🇬🇧 English</button><button class="lang-choice" data-lang="uk">🇺🇦 Українська</button><button class="lang-choice" data-lang="kk">🇰🇿 Қазақша</button></div><button class="primary" id="languageContinue">ПРОДОЛЖИТЬ</button></div></div>
 <div class="screen" id="settingsScreen" style="display:none;z-index:25"><div class="panel language-panel"><div class="logo">⚙️</div><h1 id="settingsTitle">НАСТРОЙКИ</h1><p id="settingsSubtitle">Выбери язык игры</p><div class="language-options"><button class="lang-choice" data-lang="ru">🇷🇺 Русский</button><button class="lang-choice" data-lang="en">🇬🇧 English</button><button class="lang-choice" data-lang="uk">🇺🇦 Українська</button><button class="lang-choice" data-lang="kk">🇰🇿 Қазақша</button></div><button class="primary" id="settingsBack">НАЗАД</button></div></div>
-<div id="loading"><div class="loadbox"><div class="loadlogo">🐦</div><div class="loadtitle">BIRD SORT</div><div class="version-tag">VERSION 1.0 BETA</div><div class="bar"><span id="loadbar"></span></div><div class="loadtext" id="loadtext">ЗАГРУЗКА... 0%</div></div></div>
+<div id="loading"><div class="loadbox"><div class="loadlogo">🐦</div><div class="loadtitle">BIRD SORT</div><div class="version-tag">ВЕРСИЯ 1.1 БЕТА</div><div class="bar"><span id="loadbar"></span></div><div class="loadtext" id="loadtext">ЗАГРУЗКА... 0%</div></div></div>
 </div>
 <script>
 (()=>{
@@ -226,14 +226,15 @@ let bombStack=-1,challengeBombSaved=false;
 const $=x=>document.getElementById(x);
 let currentLang=localStorage.getItem('birdSortLanguage')||'';
 const LANG={
- ru:{languageTitle:'ВЫБЕРИ ЯЗЫК',languageSubtitle:'Язык можно будет изменить позже в настройках.',languageContinue:'ПРОДОЛЖИТЬ',settingsTitle:'НАСТРОЙКИ',settingsSubtitle:'Выбери язык игры',settingsBack:'НАЗАД',settings:'⚙️ Настройки',progress:'ТВОЙ ПРОГРЕСС',current:'ТЕКУЩИЙ УРОВЕНЬ',passed:'ПРОЙДЕНО УРОВНЕЙ',yourcoins:'ТВОИ МОНЕТЫ',challengeLock:'РАЗБЛОКИРОВАТЬ НА УРОВНЕ 15',challengeOpen:'ИСПЫТАНИЕ ДОСТУПНО',challengeBottom:'ОТКРОЕТСЯ НА 15 УРОВНЕ',challengeTap:'НАЖМИ, ЧТОБЫ ОТКРЫТЬ',classic:'▶ КЛАССИКА',shop:'🛒 МАГАЗИН',play:'▶ Продолжить',pause:'ПАУЗА',continue:'▶ Продолжить',toMenu:'⌂ В меню',menu:'⌂',tip:'Расставь птичек по цветам!',level:'УРОВЕНЬ',next:'Следующий уровень →',win:'УРОВЕНЬ ПРОЙДЕН!',reset:'Сбросить прогресс',musicOn:'🎵 Музыка меню: ВКЛ',musicOff:'🎵 Музыка меню: ВЫКЛ',soundOn:'🔊 Звук: ВКЛ',soundOff:'🔇 Звук: ВЫКЛ'},
- en:{languageTitle:'CHOOSE LANGUAGE',languageSubtitle:'You can change the language later in Settings.',languageContinue:'CONTINUE',settingsTitle:'SETTINGS',settingsSubtitle:'Choose game language',settingsBack:'BACK',settings:'⚙️ Settings',progress:'YOUR PROGRESS',current:'CURRENT LEVEL',passed:'LEVELS COMPLETED',yourcoins:'YOUR COINS',challengeLock:'UNLOCK AT LEVEL 15',challengeOpen:'CHALLENGE AVAILABLE',challengeBottom:'UNLOCKS AT LEVEL 15',challengeTap:'TAP TO PLAY',classic:'▶ CLASSIC',shop:'🛒 SHOP',play:'▶ Continue',pause:'PAUSED',continue:'▶ Continue',toMenu:'⌂ Main menu',menu:'⌂',tip:'Sort the birds by color!',level:'LEVEL',next:'Next level →',win:'LEVEL COMPLETE!',reset:'Reset progress',musicOn:'🎵 Menu music: ON',musicOff:'🎵 Menu music: OFF',soundOn:'🔊 Sound: ON',soundOff:'🔇 Sound: OFF'},
- uk:{languageTitle:'ОБЕРИ МОВУ',languageSubtitle:'Мову можна буде змінити пізніше в налаштуваннях.',languageContinue:'ПРОДОВЖИТИ',settingsTitle:'НАЛАШТУВАННЯ',settingsSubtitle:'Обери мову гри',settingsBack:'НАЗАД',settings:'⚙️ Налаштування',progress:'ТВІЙ ПРОГРЕС',current:'ПОТОЧНИЙ РІВЕНЬ',passed:'ПРОЙДЕНО РІВНІВ',yourcoins:'ТВОЇ МОНЕТИ',challengeLock:'ВІДКРИЄТЬСЯ НА 15 РІВНІ',challengeOpen:'ВИПРОБУВАННЯ ДОСТУПНЕ',challengeBottom:'ВІДКРИЄТЬСЯ НА 15 РІВНІ',challengeTap:'НАТИСНИ, ЩОБ ГРАТИ',classic:'▶ КЛАСИКА',shop:'🛒 МАГАЗИН',play:'▶ Продовжити',pause:'ПАУЗА',continue:'▶ Продовжити',toMenu:'⌂ У меню',menu:'⌂',tip:'Розстав пташок за кольорами!',level:'РІВЕНЬ',next:'Наступний рівень →',win:'РІВЕНЬ ПРОЙДЕНО!',reset:'Скинути прогрес',musicOn:'🎵 Музика меню: УВІМК.',musicOff:'🎵 Музика меню: ВИМК.',soundOn:'🔊 Звук: УВІМК.',soundOff:'🔇 Звук: ВИМК.'},
- kk:{languageTitle:'ТІЛДІ ТАҢДАҢЫЗ',languageSubtitle:'Тілді кейін баптаулардан өзгертуге болады.',languageContinue:'ЖАЛҒАСТЫРУ',settingsTitle:'БАПТАУЛАР',settingsSubtitle:'Ойын тілін таңдаңыз',settingsBack:'АРТҚА',settings:'⚙️ Баптаулар',progress:'СІЗДІҢ ҮЛГЕРІМІҢІЗ',current:'АҒЫМДАҒЫ ДЕҢГЕЙ',passed:'ӨТКЕН ДЕҢГЕЙЛЕР',yourcoins:'МОНЕТАЛАРЫҢЫЗ',challengeLock:'15-ДЕҢГЕЙДЕ АШЫЛАДЫ',challengeOpen:'СЫНАҚ ҚОЛЖЕТІМДІ',challengeBottom:'15-ДЕҢГЕЙДЕ АШЫЛАДЫ',challengeTap:'ОЙНАУ ҮШІН БАСЫҢЫЗ',classic:'▶ КЛАССИКА',shop:'🛒 ДҮКЕН',play:'▶ Жалғастыру',pause:'ҮЗІЛІС',continue:'▶ Жалғастыру',toMenu:'⌂ Мәзірге',menu:'⌂',tip:'Құстарды түсі бойынша орналастыр!',level:'ДЕҢГЕЙ',next:'Келесі деңгей →',win:'ДЕҢГЕЙ ӨТІЛДІ!',reset:'Үлгерімді өшіру',musicOn:'🎵 Мәзір әуені: ҚОСУЛЫ',musicOff:'🎵 Мәзір әуені: ӨШІРУЛІ',soundOn:'🔊 Дыбыс: ҚОСУЛЫ',soundOff:'🔇 Дыбыс: ӨШІРУЛІ'}
+ ru:{versionLabel:'ВЕРСИЯ 1.1 БЕТА',languageTitle:'ВЫБЕРИ ЯЗЫК',languageSubtitle:'Язык можно будет изменить позже в настройках.',languageContinue:'ПРОДОЛЖИТЬ',settingsTitle:'НАСТРОЙКИ',settingsSubtitle:'Выбери язык игры',settingsBack:'НАЗАД',settings:'⚙️ Настройки',progress:'ТВОЙ ПРОГРЕСС',current:'ТЕКУЩИЙ УРОВЕНЬ',passed:'ПРОЙДЕНО УРОВНЕЙ',yourcoins:'ТВОИ МОНЕТЫ',challengeLock:'РАЗБЛОКИРОВАТЬ НА УРОВНЕ 15',challengeOpen:'ИСПЫТАНИЕ ДОСТУПНО',challengeBottom:'ОТКРОЕТСЯ НА 15 УРОВНЕ',challengeTap:'НАЖМИ, ЧТОБЫ ОТКРЫТЬ',classic:'▶ КЛАССИКА',shop:'🛒 МАГАЗИН',play:'▶ Продолжить',pause:'ПАУЗА',continue:'▶ Продолжить',toMenu:'⌂ В меню',menu:'⌂',tip:'Расставь птичек по цветам!',level:'УРОВЕНЬ',next:'Следующий уровень →',win:'УРОВЕНЬ ПРОЙДЕН!',reset:'Сбросить прогресс',musicOn:'🎵 Музыка меню: ВКЛ',musicOff:'🎵 Музыка меню: ВЫКЛ',soundOn:'🔊 Звук: ВКЛ',soundOff:'🔇 Звук: ВЫКЛ'},
+ en:{versionLabel:'VERSION 1.1 BETA',languageTitle:'CHOOSE LANGUAGE',languageSubtitle:'You can change the language later in Settings.',languageContinue:'CONTINUE',settingsTitle:'SETTINGS',settingsSubtitle:'Choose game language',settingsBack:'BACK',settings:'⚙️ Settings',progress:'YOUR PROGRESS',current:'CURRENT LEVEL',passed:'LEVELS COMPLETED',yourcoins:'YOUR COINS',challengeLock:'UNLOCK AT LEVEL 15',challengeOpen:'CHALLENGE AVAILABLE',challengeBottom:'UNLOCKS AT LEVEL 15',challengeTap:'TAP TO PLAY',classic:'▶ CLASSIC',shop:'🛒 SHOP',play:'▶ Continue',pause:'PAUSED',continue:'▶ Continue',toMenu:'⌂ Main menu',menu:'⌂',tip:'Sort the birds by color!',level:'LEVEL',next:'Next level →',win:'LEVEL COMPLETE!',reset:'Reset progress',musicOn:'🎵 Menu music: ON',musicOff:'🎵 Menu music: OFF',soundOn:'🔊 Sound: ON',soundOff:'🔇 Sound: OFF'},
+ uk:{versionLabel:'ВЕРСІЯ 1.1 БЕТА',languageTitle:'ОБЕРИ МОВУ',languageSubtitle:'Мову можна буде змінити пізніше в налаштуваннях.',languageContinue:'ПРОДОВЖИТИ',settingsTitle:'НАЛАШТУВАННЯ',settingsSubtitle:'Обери мову гри',settingsBack:'НАЗАД',settings:'⚙️ Налаштування',progress:'ТВІЙ ПРОГРЕС',current:'ПОТОЧНИЙ РІВЕНЬ',passed:'ПРОЙДЕНО РІВНІВ',yourcoins:'ТВОЇ МОНЕТИ',challengeLock:'ВІДКРИЄТЬСЯ НА 15 РІВНІ',challengeOpen:'ВИПРОБУВАННЯ ДОСТУПНЕ',challengeBottom:'ВІДКРИЄТЬСЯ НА 15 РІВНІ',challengeTap:'НАТИСНИ, ЩОБ ГРАТИ',classic:'▶ КЛАСИКА',shop:'🛒 МАГАЗИН',play:'▶ Продовжити',pause:'ПАУЗА',continue:'▶ Продовжити',toMenu:'⌂ У меню',menu:'⌂',tip:'Розстав пташок за кольорами!',level:'РІВЕНЬ',next:'Наступний рівень →',win:'РІВЕНЬ ПРОЙДЕНО!',reset:'Скинути прогрес',musicOn:'🎵 Музика меню: УВІМК.',musicOff:'🎵 Музика меню: ВИМК.',soundOn:'🔊 Звук: УВІМК.',soundOff:'🔇 Звук: ВИМК.'},
+ kk:{versionLabel:'1.1 НҰСҚА · БЕТА',languageTitle:'ТІЛДІ ТАҢДАҢЫЗ',languageSubtitle:'Тілді кейін баптаулардан өзгертуге болады.',languageContinue:'ЖАЛҒАСТЫРУ',settingsTitle:'БАПТАУЛАР',settingsSubtitle:'Ойын тілін таңдаңыз',settingsBack:'АРТҚА',settings:'⚙️ Баптаулар',progress:'СІЗДІҢ ҮЛГЕРІМІҢІЗ',current:'АҒЫМДАҒЫ ДЕҢГЕЙ',passed:'ӨТКЕН ДЕҢГЕЙЛЕР',yourcoins:'МОНЕТАЛАРЫҢЫЗ',challengeLock:'15-ДЕҢГЕЙДЕ АШЫЛАДЫ',challengeOpen:'СЫНАҚ ҚОЛЖЕТІМДІ',challengeBottom:'15-ДЕҢГЕЙДЕ АШЫЛАДЫ',challengeTap:'ОЙНАУ ҮШІН БАСЫҢЫЗ',classic:'▶ КЛАССИКА',shop:'🛒 ДҮКЕН',play:'▶ Жалғастыру',pause:'ҮЗІЛІС',continue:'▶ Жалғастыру',toMenu:'⌂ Мәзірге',menu:'⌂',tip:'Құстарды түсі бойынша орналастыр!',level:'ДЕҢГЕЙ',next:'Келесі деңгей →',win:'ДЕҢГЕЙ ӨТІЛДІ!',reset:'Үлгерімді өшіру',musicOn:'🎵 Мәзір әуені: ҚОСУЛЫ',musicOff:'🎵 Мәзір әуені: ӨШІРУЛІ',soundOn:'🔊 Дыбыс: ҚОСУЛЫ',soundOff:'🔇 Дыбыс: ӨШІРУЛІ'}
 };
 function tr(key){return (LANG[currentLang]||LANG.ru)[key]||key}
 function applyLanguage(){
  const d=LANG[currentLang]||LANG.ru;
+ document.querySelectorAll('.version-tag').forEach(el=>el.textContent=d.versionLabel);
  $('languageTitle').textContent=d.languageTitle;$('languageSubtitle').textContent=d.languageSubtitle;$('languageContinue').textContent=d.languageContinue;
  $('settingsTitle').textContent=d.settingsTitle;$('settingsSubtitle').textContent=d.settingsSubtitle;$('settingsBack').textContent=d.settingsBack;
  $('menuSettings').textContent=d.settings;$('pauseSettings').textContent=d.settings;
@@ -299,7 +300,7 @@ function updateChallengeClock(){
  if($('pause').style.display==='flex')return;
  const left=Math.max(0,(challengeDeadline-Date.now())/1000);
  const seconds=Math.ceil(left);
- $('tip').innerHTML='<span class="challenge-clock '+(left<=10?'danger':'')+'">💣 СПАСИ ПТИЧКУ · '+seconds+' сек.</span>';
+ $('tip').textContent='Спокойно расставь птичек по цветам!';
  if(left<=0){
   stopChallengeTimer();challengeActive=false;locked=true;
   $('challengeFail').style.display='flex';beep(95,.65,'sawtooth');
@@ -307,14 +308,11 @@ function updateChallengeClock(){
 }
 function startChallenge(){
  if(level<15){toast(tr('challengeBottom')+'! Осталось: '+(15-level));beep(220);return}
- stopChallengeTimer();challengeActive=true;challengeRewarded=false;challengeBombSaved=false;locked=false;
+ stopChallengeTimer();challengeActive=true;challengeRewarded=false;challengeBombSaved=true;locked=false;bombStack=-1;
  $('menu').style.display='none';$('challengeWin').style.display='none';$('challengeFail').style.display='none';
  $('pause').style.display='none';newLevel();
- const candidates=stacks.map((stack,index)=>stack.length?index:-1).filter(index=>index>=0);
- bombStack=candidates[Math.floor(Math.random()*candidates.length)];
- challengeDeadline=Date.now()+30000;
- render();updateChallengeClock();challengeTimer=setInterval(updateChallengeClock,100);
- toast('Спаси птичку с бомбой за 30 секунд!');
+ render();$('tip').textContent='Спокойно расставь птичек по цветам!';
+ toast('Собери птичек по цветам — время не ограничено!');
  stopMenuMusic();beep(760,.18,'triangle');
 }
 function endChallengeWin(){
@@ -486,8 +484,8 @@ function check(){if(stacks.every(s=>!s.length||(s.length===4&&s.every(c=>c===s[0
 function spend(n){if(coins<n){toast('Не хватает монет!');beep(180);return false}coins-=n;return true}
 $('undoBtn').onclick=()=>{if(!history.length||undos<=0){toast('Нет доступных отмен');return}stacks=JSON.parse(history.pop());undos--;selected=-1;render();save();beep(430)};
 $('hintBtn').onclick=()=>{let m=null;for(let a=0;a<stacks.length;a++){let s=stacks[a];if(!s.length)continue;let c=s.at(-1);for(let b=0;b<stacks.length;b++){let d=stacks[b];if(a!==b&&d.length<4&&(!d.length||d.at(-1)===c)){m=[a,b];break}}if(m)break}if(m){selected=m[0];render();toast('Перенеси птичку на ветку №'+(m[1]+1));beep(700)}else toast('Подходящих ходов нет')};
-$('addBtn').onclick=()=>{if(!spend(60))return;stacks.push([]);extra++;render();save();beep(580);toast('Новая ветка добавлена!')};
-$('shuffleBtn').onclick=()=>{if(!spend(35))return;let a=stacks.flat();shuffle(a);stacks=stacks.map(s=>s.length?[]:[]);let k=0;for(let i=0;i<stacks.length;i++){if(i<Math.max(1,stacks.length-2))for(let j=0;j<4&&k<a.length;j++)stacks[i].push(a[k++])}while(k<a.length){let ix=stacks.findIndex(s=>s.length<4);if(ix<0){stacks.push([]);ix=stacks.length-1}stacks[ix].push(a[k++])}history=[];selected=-1;render();save();beep(500);toast('Птички перемешаны')};
+$('addBtn').onclick=()=>{if(!spend(10))return;stacks.push([]);extra++;render();save();beep(580);toast('Новая ветка добавлена!')};
+$('shuffleBtn').onclick=()=>{if(!spend(10))return;let a=stacks.flat();shuffle(a);stacks=stacks.map(s=>s.length?[]:[]);let k=0;for(let i=0;i<stacks.length;i++){if(i<Math.max(1,stacks.length-2))for(let j=0;j<4&&k<a.length;j++)stacks[i].push(a[k++])}while(k<a.length){let ix=stacks.findIndex(s=>s.length<4);if(ix<0){stacks.push([]);ix=stacks.length-1}stacks[ix].push(a[k++])}history=[];selected=-1;render();save();beep(500);toast('Птички перемешаны')};
 $('restartBtn').onclick=()=>{if(confirm('Начать уровень заново?')){if(challengeActive){startChallenge()}else newLevel()}};
 $('homeBtn').onclick=()=>{$('menu').style.display='flex';if(menuMusicOn)musicNote()};
 $('pauseBtn').onclick=()=>$('pause').style.display='flex';
